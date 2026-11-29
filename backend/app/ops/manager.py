@@ -11,14 +11,14 @@ class OpsManager:
         self._connections: set[WebSocket] = set()
     
     async def connect(self, ws: WebSocket) -> None:
-        await ws.accept
+        await ws.accept()
         self._connections.add(ws)
         logger.info("Operator connected (%d total)", len(self._connections))
     
-    async def disconnect(self, ws) -> None:
+    async def disconnect(self, ws: WebSocket) -> None:
         self._connections.discard(ws)
         logger.info("Operator disconnected (%d remaining)", len(self._connections))
-    async def broadcast(self, ws)-> None:
+    async def broadcast(self, event: dict[str, Any]) -> None:
         stale: list[WebSocket] =[]
         payload = json.dumps(event)
 

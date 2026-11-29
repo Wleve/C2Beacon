@@ -15,18 +15,18 @@ logger =logging.getLogger(__name__)
 ws_router = APIRouter()
 rest_router = APIRouter()
 
-@ws_router.webSocket("/operator")
-async def operator_websocket(ws: Web) -> None:
+@ws_router.websocket("/operator")
+async def operator_websocket(ws: WebSocket) -> None:
     ops_manager: OpsManager = ws.app.state.ops_manager
     registry : BeaconRegistry= ws.app.state.registry
-    task_manager : TaskManager= ws.app.stat.task_manager
+    task_manager : TaskManager= ws.app.state.task_manager
     await ops_manager.connect(ws)
     try:
-        async with get_db as db:
-            beacons = BeaconRegistry.get_all(db)
+        async with get_db() as db:
+            beacons = await BeaconRegistry.get_all(BeaconRegistry, db)
         
         beacon_list = []
-        for b in beacons:
+        for b in beacons: 
             record = b.model_dump()
             record["active"] = registry.is_active(b.id)
             beacon_list.append(record)
@@ -35,7 +35,7 @@ async def operator_websocket(ws: Web) -> None:
             "payload" : beacon_list,
         }))
         while True:
-            await ws.receive_text()
+            raw = await ws.receive_text()
             data = json.loads(raw)
             
             if data.get("type") == 'submit_task':
@@ -43,10 +43,10 @@ async def operator_websocket(ws: Web) -> None:
                 task = TaskRecord( 
                 id = str(uuid.uuid4()),
                 beacon_id = payload["beacon_id"],
-                command = CommandType(payload["ccommand"]),
+                command = CommandType(payload["command"]),
                 args = payload.get("args"),
             )
-            async with get_db as db:
+            async with get_db() as db:
                 await task_manager.submit(task, db)
             
             await ws.send_text(

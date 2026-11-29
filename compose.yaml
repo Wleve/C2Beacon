@@ -1,0 +1,34 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_PATH: /data/c2.db
+      HOST: 0.0.0.0
+      PORT: 8000
+      RELOAD: "false"
+    ports:
+      - "127.0.0.1:8000:8000"
+    expose:
+      - "8000"
+    volumes:
+      - backend-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:47432:80"
+    restart: unless-stopped
+
+volumes:
+  backend-data:

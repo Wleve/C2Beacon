@@ -17,7 +17,7 @@ class BeaconRegistry:
         db : aiosqlite.Connection
     ) -> None:
         self._connections[beacon_id] = ws
-        now = datetime.now(UTC).isoformat
+        now = datetime.now(UTC).isoformat()
         await db.execute(
             """
             INSERT INTO beacons (id, hostname, os, username, pid, internal_ip, arch, first_seen, last_seen)
@@ -49,10 +49,10 @@ class BeaconRegistry:
     async def unregister(
         self,
         beacon_id: str,
-        db: aiosqlite.Connetion,
+        db: aiosqlite.Connection,
     ) -> None:
         self._connections.pop(beacon_id, None)
-        now = datetime.now(UTC).isoformat
+        now = datetime.now(UTC).isoformat()
         await db.execute(
             "UPDATE beacons SET last_seen = ? WHERE id = ?",
             (now, beacon_id)
@@ -63,14 +63,14 @@ class BeaconRegistry:
     def is_active(self, beacon_id: str) -> bool:
         
         
-        return beacon_id in self._conncetions
+        return beacon_id in self._connections
     def list_active_ids(self) -> list[str]:
         return list(self._connnections.keys())
     
     
     async def get_all(self, db: aiosqlite.Connection) -> list[BeaconRecord]:
        cursor = await db.execute("SELECT * FROM beacons ORDER BY last_seen DESC")
-       rows = await cursor.fetchall
+       rows = await cursor.fetchall()
        return [BeaconRecord(**dict(row)) for row in rows]
    
     async def update_last_seen(

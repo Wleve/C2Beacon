@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     DATABASE_PATH: Path = Path("data/c2.db")
 
     XOR_KEY: str = Field(
-        default = "c2-beacon-default-key-change-me",
+        default = "123456789",
         min_length = 8,
     )
 

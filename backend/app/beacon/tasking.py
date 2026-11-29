@@ -9,10 +9,10 @@ class TaskManager:
     
     def _ensure_queue(self, beacon_id: str) -> asyncio.Queue[TaskRecord]:
         if beacon_id not in self._queues:
-            self._queues=asyncio.Queue
+            self._queues[beacon_id] = asyncio.Queue()
         
-        else:
-            return self._queues[beacon_id]
+        
+        return self._queues[beacon_id]
         
     
     async def submit(
@@ -29,7 +29,7 @@ class TaskManager:
                 args,
                 status,
                 created_at)
-                VALUES (?,?,?,?,?)
+                VALUES (?,?,?,?,?,?)
             """,
             (task.id,
              task.beacon_id,
@@ -40,13 +40,13 @@ class TaskManager:
         )
         await db.commit()
         queue = self._ensure_queue(task.beacon_id)
-        await queue._put(task)
+        await queue.put(task)
         
         
     
     async def get_next(self,beacon_id:str,)->TaskRecord:
         queue = self._ensure_queue(beacon_id) 
-        return await queue.get
+        return await queue.get()
     
     async def store_result(
         self,

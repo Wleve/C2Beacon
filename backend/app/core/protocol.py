@@ -2,11 +2,12 @@ import binascii
 import json
 from enum import StrEnum
 from typing import Any
+import logging 
 
 from pydantic import BaseModel, ValidationError
 
-from app.core.encoding import decode, encode
-
+from app.core.encoding import decode, encode    
+    
 class MessageType(StrEnum):
     REGISTER  = "REGISTER"
     HEARTBEAT = "HEARTBEAT"
@@ -25,6 +26,7 @@ def pack(message: Message, key: str) -> str:
 def unpack(raw: str, key: str) -> str:
     try:
         decodedJson = decode(raw, key)
+          
         data = json.loads(decodedJson)
         return Message.model_validate(data)
     except (

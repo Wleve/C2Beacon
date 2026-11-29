@@ -13,7 +13,7 @@ from app.database import get_db
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter
+router = APIRouter()
 
 async def _send_tasks(
     ws: WebSocket,
@@ -44,7 +44,7 @@ async def _receive_messages(
     ops_broadcast: object,
 ) -> None:
     while True:
-        raw = await ws.receive_text
+        raw = await ws.receive_text()
         message = unpack(raw, settings.XOR_KEY)
         if MessageType == 'RESULT':
             tr = TaskResult(
@@ -53,7 +53,7 @@ async def _receive_messages(
                 output = message.payload.get('output'),
                 error = message.payload.get('error'),
             )
-            async with get_db as db:
+            async with get_db() as db:
                 await task_manager.store_result(tr)
             if hasattr(ops_broadcast, 'broadcast'):
                 await ops_broadcast.broadcast(
@@ -63,7 +63,7 @@ async def _receive_messages(
                     }
                 )
         elif MessageType == 'HEARTBEAT':
-            async with get_db as db:
+            async with get_db() as db:
                 await registry.update_last_seen(beacon_id)
             if hasattr(ops_broadcast, 'broadcast'):
                     await ops_broadcast.broadcast(
@@ -72,26 +72,37 @@ async def _receive_messages(
                             "payload": {"id": beacon_id},
                         }
                     )
+                    
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.DEBUG)
+
+if not logger.handlers:
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(asctime)s %(name)s %(levelname)s: %(message)s"))
+    logger.addHandler(handler)
+    
 
 @router.websocket("/beacon")
 async def beacon_websocket(ws: WebSocket) -> None:
-    await ws.accept
+    await ws.accept()
         
     registry :BeaconRegistry = ws.app.state.registry
-    task_manager: TaskManager = ws.app.state.ask_manager
+    task_manager: TaskManager = ws.app.state.task_manager
     ops_manager = ws.app.state.ops_manager    
-    beacon_id = str | None = None
-    
+    beacon_id : str | None = None
+    meta = None
     try:
-        raw = await ws.receive_text
+        raw = await ws.receive_text()
+        logger.warning("Server XOR_KEY repr: %r", settings.XOR_KEY)                      
+
         message = unpack(raw, settings.XOR_KEY)
-        if MessageType != MessageType.REGISTER:
+        if message.type != MessageType.REGISTER:
             await ws.close(code = 4001, reason ='Error 4001, excpected register message')
             return
         meta = BeaconMeta.model_validate(message.payload)
         beacon_id = message.payload.get("id", str(uuid.uuid4()))
     
-        async with get_db as db:
+        async with get_db() as db:
             await registry.register(beacon_id, meta, ws, db)
         logger.info("Beacon registered with beacon ID: %s (%s)", (beacon_id, meta.hostname))
     
@@ -122,15 +133,15 @@ async def beacon_websocket(ws: WebSocket) -> None:
         
 
     except WebSocketDisconnect:
-        logger.info("WebSocket Disconnected for Beacon %s (%s)", (beacon_id, meta))
+        logger.info("WebSocket Disconnected for Beacon %s (%s)", beacon_id, meta)
     
     except ValueError:
-        logger.info("Protocol error for Beacon %s (%s)", (beacon_id, meta))
+        logger.info("Protocol error for Beacon %s (%s)", beacon_id, meta)
         
     
     finally:
         if beacon_id:
-            async with get_db as db:
+            async with get_db() as db:
                 await registry.unregister(beacon_id, db)
             task_manager.remove_queue(beacon_id)
         

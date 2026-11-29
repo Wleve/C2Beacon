@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS task_results(
     created_at TEXT NOT NULL,
     FOREIGN KEY (task_id) REFERENCES tasks(id) 
 )
+;
 
 CREATE TABLE IF NOT EXISTS tasks (
     id           TEXT PRIMARY KEY,
@@ -38,10 +39,10 @@ CREATE TABLE IF NOT EXISTS tasks (
 
 """
 async def init_db() -> None:
-    settings.DATABSE_PATH.parent.mkdir(parents = True, exists_ok = True)
+    settings.DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     async with aiosqlite.connect(settings.DATABASE_PATH) as db:
         await db.executescript(SCHEMA)
-        await db.execute("PRAGMA journa_mode=WAL")
+        await db.execute("PRAGMA journal_mode=WAL")
         await db.execute("PRAGMA foreign_keys=ON")
         await db.commit()
     
