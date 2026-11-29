@@ -46,7 +46,7 @@ async def _receive_messages(
     while True:
         raw = await ws.receive_text()
         message = unpack(raw, settings.XOR_KEY)
-        if MessageType == 'RESULT':
+        if message.type == 'RESULT':
             tr = TaskResult(
                 id = str(uuid.uuid4()),
                 task_id = message.payload['task_id'],
@@ -54,11 +54,11 @@ async def _receive_messages(
                 error = message.payload.get('error'),
             )
             async with get_db() as db:
-                await task_manager.store_result(tr)
+                await task_manager.store_result(tr, db)
             if hasattr(ops_broadcast, 'broadcast'):
                 await ops_broadcast.broadcast(
                     {
-                        "type" : "task.result",
+                        "type" : "task_result",
                         "payload": tr.model_dump(),
                     }
                 )
@@ -104,7 +104,7 @@ async def beacon_websocket(ws: WebSocket) -> None:
     
         async with get_db() as db:
             await registry.register(beacon_id, meta, ws, db)
-        logger.info("Beacon registered with beacon ID: %s (%s)", (beacon_id, meta.hostname))
+        logger.info("Beacon registered with beacon ID: %s (%s)", beacon_id, meta.hostname)
     
         if hasattr(ops_manager, 'broadcast'):
             beacon_record = meta.model_dump()

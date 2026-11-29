@@ -89,11 +89,7 @@ def _get_internal_ip() -> str:
         except OSError:
             return "127.0.0.1"
 
-async def dispatch(command: str, args: str | None) -> dict[str, Any]:
-        handler = COMMAND_HANDLERS.get(command)
-        if handler is None:
-            return {"output":None, "error" : f"Unkown Command: {command}"}
-        return await handler(args)
+
     
 async def handle_shell(args: str | None) -> dict[str, Any]:
         if not args:
@@ -178,6 +174,16 @@ COMMAND_HANDLERS = {
         #"persist": handle_persist,
        # "sleep": handle_sleep,
     }
+
+async def dispatch(command: str, args: str | None) -> dict[str, Any]:
+        print("dispatch command reached")
+        handler = COMMAND_HANDLERS.get(command)
+        print(handler)
+        if handler is None:
+            return {"output":None, "error" : f"Unkown Command: {command}"}
+        return await handler(args)
+
+
 async def heartbeat_loop(ws: Any) -> None:
     
     while True:

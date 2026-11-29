@@ -10,7 +10,7 @@ def xor_bytes(data: bytes, key: str | bytes) -> bytes:
 def encode(payload: str, key: str) -> str:
     raw = payload.encode("utf-8")
     xored = xor_bytes(raw, key)
-    return base64.b64encode(xored).decode(ascii)
+    return base64.b64encode(xored).decode('ascii')
 
 def decode(payload: str, key: str) -> str:
     xored = base64.b64decode(payload)

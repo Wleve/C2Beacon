@@ -20,7 +20,7 @@ class Message(BaseModel):
     payload: dict[str, Any]
     
 def pack(message: Message, key: str) -> str:
-    rawJson = message.model_dump_json
+    rawJson = message.model_dump_json()
     return encode(rawJson, key)
 
 def unpack(raw: str, key: str) -> str:

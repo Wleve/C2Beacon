@@ -56,10 +56,10 @@ class TaskManager:
         await db.execute(
                 """
                 INSERT INTO task_results
-                    (id        
-                    task_id    
-                    output     
-                    error      
+                    (id,        
+                    task_id,    
+                    output,     
+                    error,      
                     created_at)
                     VALUES (?,?,?,?,?)
                 """,
@@ -67,11 +67,11 @@ class TaskManager:
                  result.task_id,
                  result.output,
                  result.error,
-                 result.created_at,),
+                 result.created_at),
             )
         await db.execute(
         """
-        UPDATE tasks SET status = 'completed' completed_at = ? WHERE id = ?
+        UPDATE tasks SET status = 'completed', completed_at = ? WHERE id = ?
         """,
         (result.created_at,result.task_id),
         )

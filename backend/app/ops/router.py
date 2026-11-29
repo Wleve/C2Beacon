@@ -64,5 +64,5 @@ async def operator_websocket(ws: WebSocket) -> None:
     except json.JSONDecodeError:
         logger.warning("invalid JSON from operator")
     finally:
-        ops_manager.disconnect(ws)
+        await ops_manager.disconnect(ws)
                                   
