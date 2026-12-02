@@ -58,7 +58,3 @@ Takes a screenshot of the devices monitors and displays it to the operator
 - Node.js 18+ and npm
 
 
-## Project status
-
-Implementation details, requirements, and usage instructions will be added here when available.
-
