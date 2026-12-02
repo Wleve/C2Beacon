@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import type { CommandType, TaskResult } from '../../core/types'
+import './index.css'
 import {
   useBeacon,
   useOperatorSocket,

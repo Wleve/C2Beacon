@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { Component as Dashboard } from './pages/dashboard'
 import { Component as Session } from './pages/session'
+import './main.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
