@@ -138,7 +138,37 @@ export function Component(): React.ReactElement {
     },
     []
   )
+  
+  interface TaskResult {
+  output?: string | null;
+  error?: string | null;
+}
 
+function renderResult(result: TaskResult | null | undefined) {
+  if (!result) return <div>Waiting for result...</div>;
+  if (result.error) return <pre>{result.error}</pre>;
+
+  const output = result.output || '';
+
+  try {
+    const parsed = JSON.parse(output);
+    if (parsed.format === 'png' && parsed.content) {
+      return (
+        <img
+          src={`data:image/png;base64,${parsed.content}`}
+          width={parsed.width}
+          height={parsed.height}
+          style={{ maxWidth: '100%', height: 'auto' }}
+          alt="Screenshot"
+        />
+      );
+    }
+  } catch {
+    
+  }
+ return <pre>{output}</pre>;}
+
+ 
   return (
     <main style={{ margin: '0 auto', maxWidth: 960, padding: 24 }}>
       <h1>{beacon?.hostname ?? `Beacon ${id ?? ''}`}</h1>
@@ -149,19 +179,15 @@ export function Component(): React.ReactElement {
       )}
 
       <div>
-        {entries.map((entry) => (
-          <section key={entry.taskId}>
-            <div>
-              &gt; {entry.command}{entry.args ? ` ${entry.args}` : ''}
-            </div>
-            {entry.result ? (
-              <pre>{entry.result.error || entry.result.output || ''}</pre>
-            ) : (
-              <div>Waiting for result...</div>
-            )}
-          </section>
-        ))}
+  {entries.map((entry) => (
+    <section key={entry.taskId}>
+      <div>
+        &gt; {entry.command}{entry.args ? ` ${entry.args}` : ''}
       </div>
+      {renderResult(entry.result)}
+    </section>
+  ))}
+</div>
 
       <input
         autoFocus
@@ -175,3 +201,4 @@ export function Component(): React.ReactElement {
     </main>
   )
 }
+
